@@ -28,8 +28,16 @@ const orderCreationRateLimit = rateLimit({
         next(new ApiError(429, "Order limit reached. Try again after 24 hours.")),
 });
 
+const optionalAccessToken = (req, res, next) => {
+    if (!req.headers.authorization) {
+        return next();
+    }
+    return verifyAccessToken(req, res, next);
+};
+
 router.post(
     "/create-order",
+    optionalAccessToken,
     validate({ body: createOrderSchema }),
     orderCreationRateLimit,
     OrderController.createOrder

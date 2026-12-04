@@ -23,6 +23,10 @@ export async function up({ context: queryInterface }) {
           type: DataTypes.STRING(255),
           allowNull: false,
         },
+        contact: {
+          type: DataTypes.STRING(20),
+          allowNull: true,
+        },
         role: {
           type: DataTypes.ENUM('user', 'admin'),
           allowNull: false,

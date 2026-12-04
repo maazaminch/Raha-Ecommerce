@@ -3,6 +3,7 @@ import { verifyAccessToken } from "../../middlewares/auth.middleware.js";
 import requireAdmin from "../../middlewares/admin.middleware.js";
 import validate from "../../middlewares/validate.middleware.js";
 import ProductController from "./products.controller.js";
+import uploadProductMedia from "../../middlewares/upload.middleware.js";
 import {
     adminProductListQuerySchema,
     createProductSchema,
@@ -13,6 +14,13 @@ import {
 
 const router = Router();
 
+router.post(
+    "/admin/upload-media",
+    verifyAccessToken,
+    requireAdmin,
+    uploadProductMedia,
+    ProductController.uploadProductMedia
+);
 router.get(
     "/admin/get-products",
     verifyAccessToken,

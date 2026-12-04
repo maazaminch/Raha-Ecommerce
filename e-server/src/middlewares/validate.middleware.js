@@ -34,7 +34,7 @@ const validate = (schemas) => (req, res, next) => {
 
         errors.push(
             ...result.error.issues.map(({ path, message }) => ({
-                path: [source, ...path].join("."),
+                field: [source, ...path].join("."),
                 message,
             }))
         );

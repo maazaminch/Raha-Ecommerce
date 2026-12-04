@@ -21,7 +21,7 @@ export const Product = sequelize.define(
       type: DataTypes.UUID,
       allowNull: false,
     },
-    images: {
+    upload: {
       type: DataTypes.JSONB,
       allowNull: false,
       defaultValue: [],

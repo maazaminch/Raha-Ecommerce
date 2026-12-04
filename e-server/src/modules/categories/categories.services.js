@@ -1,5 +1,5 @@
 import { Op, UniqueConstraintError } from "sequelize";
-import { Category } from "../../models/index.js";
+import { Category, sequelize } from "../../models/index.js";
 import ApiError from "../../utils/apiError.js";
 
 class CategoryService {
@@ -169,6 +169,16 @@ class CategoryService {
         }
 
         try {
+            if (changes.isActive === false && !category.parentId) {
+                return await sequelize.transaction(async (transaction) => {
+                    await Category.update(
+                        { isActive: false },
+                        { where: { parentId: category.id }, transaction }
+                    );
+                    return category.update(changes, { transaction });
+                });
+            }
+
             return await category.update(changes);
         } catch (error) {
             if (error instanceof UniqueConstraintError) {
@@ -190,6 +200,16 @@ class CategoryService {
             if (!parentCategory || !parentCategory.isActive) {
                 throw new ApiError(400, "Cannot activate a child of an inactive category");
             }
+        }
+
+        if (!isActive && !category.parentId) {
+            return sequelize.transaction(async (transaction) => {
+                await Category.update(
+                    { isActive: false },
+                    { where: { parentId: category.id }, transaction }
+                );
+                return category.update({ isActive }, { transaction });
+            });
         }
 
         return category.update({ isActive });

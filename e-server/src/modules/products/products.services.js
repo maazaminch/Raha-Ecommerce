@@ -165,7 +165,7 @@ class ProductService {
                         name: data.name,
                         categoryId: data.categoryId,
                         description: data.description ?? null,
-                        images: data.images ?? [],
+                        upload: data.upload ?? [],
                     },
                     { transaction }
                 );
@@ -212,7 +212,7 @@ class ProductService {
                     "name",
                     "description",
                     "categoryId",
-                    "images",
+                    "upload",
                 ]) {
                     if (data[field] !== undefined) changes[field] = data[field];
                 }

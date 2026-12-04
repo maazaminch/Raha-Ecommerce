@@ -18,11 +18,11 @@ const descriptionSchema = z
     .max(10000, "Description must be 10000 characters or fewer")
     .nullable();
 
-const imageSchema = z
+const mediaPathSchema = z
     .string()
     .trim()
-    .min(1, "Image path or URL cannot be empty")
-    .max(500, "Image path or URL must be 500 characters or fewer");
+    .min(1, "Media path or URL cannot be empty")
+    .max(500, "Media path or URL must be 500 characters or fewer");
 
 const categoryIdSchema = z.string().uuid("Category ID must be a UUID");
 const stockSchema = z.number().int().min(0, "Stock cannot be negative");
@@ -138,7 +138,7 @@ export const createProductSchema = z
         name: nameSchema,
         categoryId: categoryIdSchema,
         description: descriptionSchema.optional(),
-        images: z.array(imageSchema).optional(),
+        upload: z.array(mediaPathSchema).optional(),
         variants: createVariantsSchema,
     })
     .strict();
@@ -148,7 +148,7 @@ export const updateProductSchema = z
         name: nameSchema.optional(),
         categoryId: categoryIdSchema.optional(),
         description: descriptionSchema.optional(),
-        images: z.array(imageSchema).optional(),
+        upload: z.array(mediaPathSchema).optional(),
         variants: updateVariantsSchema.optional(),
     })
     .strict()

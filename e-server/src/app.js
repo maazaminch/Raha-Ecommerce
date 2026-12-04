@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 
 import ApiError from "./utils/apiError.js";
 import ApiResponse from "./utils/apiResponse.js";
+import errorHandler from "./middlewares/errorHandler.middleware.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import categoryRoutes from "./modules/categories/categories.routes.js";
 import productRoutes from "./modules/products/products.routes.js";
@@ -68,32 +69,6 @@ app.use((req, res, next) => {
 });
 
 // Global Error Handler
-app.use((err, req, res, next) => {
-  console.error(`[${req.method} ${req.originalUrl}]`, err);
-
-  let error = err;
-
-  if (!(error instanceof ApiError)) {
-    const statusCode = Number.isInteger(error.statusCode)
-      ? error.statusCode
-      : 500;
-
-    error = new ApiError(
-      statusCode,
-      error.message || "Internal Server Error",
-      error.errors || [],
-      false
-    );
-  }
-
-  return res.status(error.statusCode).json({
-    status: error.status,
-    message: error.message,
-    ...(error.errors?.length ? { errors: error.errors } : {}),
-    ...(process.env.NODE_ENV === "development" && (err?.stack || error.stack)
-      ? { stack: err?.stack || error.stack }
-      : {}),
-  });
-});
+app.use(errorHandler);
 
 export default app;

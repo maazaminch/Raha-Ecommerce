@@ -2,6 +2,7 @@ import 'dotenv/config'
 import { Umzug, SequelizeStorage } from 'umzug'
 import { sequelize } from './config/db.js'
 
+
 const migrator = new Umzug({
   migrations: { glob: 'src/migrations/*.js' },
   context: sequelize.getQueryInterface(),

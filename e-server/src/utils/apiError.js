@@ -5,8 +5,7 @@ class ApiError extends Error {
         // ApiError extends Error, JavaScript requires super() to run before you use this inside the derived class constructor.
         super(message);
         this.statusCode = statusCode;
-        this.status = statusCode >= 500 ? "error" : "fail";
-        this.errors = Array.isArray(data) ? data : [];
+        this.data = data;
 
         // This captures the stack trace (where the error occurred)
         Error.captureStackTrace(this, this.constructor);

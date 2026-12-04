@@ -1,27 +1,17 @@
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
-
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+import StorefrontHeader from "@/components/storefront/storefront-header";
+import StorefrontFooter from "@/components/storefront/storefront-footer";
 
 export const metadata = {
   title: "Raha | راحة",
   description: "We bring raha to our customers",
 };
 
-export default function RootLayout({ children }) {
+export default function StorefrontLayout({ children }) {
   return (
-    <html
-      lang="en"
-    >
-      <body className="min-h-full flex flex-col">{children}</body>
-    </html>
+    <>
+      <StorefrontHeader />
+      {children}
+      <StorefrontFooter />
+    </>
   );
 }

@@ -40,6 +40,17 @@ class ProductController {
             .json(new ApiResponse(200, product, "Product retrieved"));
     });
 
+    static uploadProductMedia = (req, res) =>
+        res
+            .status(201)
+            .json(
+                new ApiResponse(
+                    201,
+                    { upload: req.productUploads },
+                    "Product media uploaded"
+                )
+            );
+
     static createProduct = wrapAsync(async (req, res) => {
         const product = await ProductService.createProduct(req.body);
 
