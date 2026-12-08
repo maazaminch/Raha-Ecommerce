@@ -1,5 +1,5 @@
-import AdminCategoryManager from "@/features/categories/components/admin-category-manager";
+import AdminCategoriesScreen from "@/features/categories/components/admin-categories-screen";
 
 export default function AdminCategoriesPage() {
-  return <AdminCategoryManager />;
+  return <AdminCategoriesScreen />;
 }

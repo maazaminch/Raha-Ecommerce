@@ -30,7 +30,7 @@ function formatPrice(price) {
   }).format(Number(price));
 }
 
-export default function AdminProductManager() {
+export default function AdminProductsScreen() {
   const [draftSearch, setDraftSearch] = useState("");
   const [search, setSearch] = useState("");
   const [categoryId, setCategoryId] = useState("");

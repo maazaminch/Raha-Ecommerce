@@ -12,7 +12,7 @@ import {
   useAdminCategoryMutations,
 } from "@/features/categories/hooks/use-admin-categories";
 
-export default function AdminCategoryManager() {
+export default function AdminCategoriesScreen() {
   const [formCategory, setFormCategory] = useState(undefined);
   const [categoryToToggle, setCategoryToToggle] = useState(null);
   const [draftSearch, setDraftSearch] = useState("");

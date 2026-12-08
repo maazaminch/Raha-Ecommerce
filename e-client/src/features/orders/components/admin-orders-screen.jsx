@@ -15,7 +15,7 @@ import { getApiErrorMessage } from "@/lib/api/get-api-error-message";
 
 const PAGE_SIZE = 20;
 
-export default function AdminOrderManager() {
+export default function AdminOrdersScreen() {
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState("");
   const ordersQuery = useAdminOrders({

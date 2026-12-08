@@ -1,5 +1,5 @@
-import AdminOrderManager from "@/features/orders/components/admin-order-manager";
+import AdminOrdersScreen from "@/features/orders/components/admin-orders-screen";
 
 export default function AdminOrdersPage() {
-  return <AdminOrderManager />;
+  return <AdminOrdersScreen />;
 }

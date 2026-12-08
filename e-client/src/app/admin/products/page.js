@@ -1,5 +1,5 @@
-import AdminProductManager from "@/features/products/components/admin-product-manager";
+import AdminProductsScreen from "@/features/products/components/admin-products-screen";
 
 export default function AdminProductsPage() {
-  return <AdminProductManager />;
+  return <AdminProductsScreen />;
 }
