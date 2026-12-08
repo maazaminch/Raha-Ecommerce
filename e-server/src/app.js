@@ -4,10 +4,12 @@ import cookieParser from "cookie-parser";
 import morgan from "morgan";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import swaggerUi from "swagger-ui-express";
 
 import ApiError from "./utils/apiError.js";
 import ApiResponse from "./utils/apiResponse.js";
 import errorHandler from "./middlewares/errorHandler.middleware.js";
+import swaggerSpec from "./docs/swagger.js";
 import authRoutes from "./modules/auth/auth.routes.js";
 import categoryRoutes from "./modules/categories/categories.routes.js";
 import productRoutes from "./modules/products/products.routes.js";
@@ -51,6 +53,8 @@ app.get("/health", (req, res) =>
       )
     )
 );
+
+app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(swaggerSpec));
 
 app.use("/api/auth", authRoutes);
 app.use("/api/categories", categoryRoutes);
