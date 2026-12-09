@@ -1,19 +1,35 @@
 import { Suspense } from "react";
+import { redirect } from "next/navigation";
 import ProductCard from "@/features/products/components/product-card";
+import ProductPagination, {
+  getPageNumber,
+} from "@/features/products/components/product-pagination";
 import { productServices } from "@/features/products/api/product-service";
 
 async function SearchResults({ searchParams }) {
-  const { q } = await searchParams;
+  const { q, page: pageParam } = await searchParams;
   const query = typeof q === "string" ? q.trim() : "";
 
   if (!query) {
     return <p>Enter a product name to search.</p>;
   }
 
-  const { products } = await productServices.getProducts({
+  const page = getPageNumber(pageParam);
+  const { products, pagination } = await productServices.getProducts({
     q: query,
+    page,
     limit: 20,
   });
+  const totalPages = Math.max(1, pagination?.totalPages ?? 1);
+  const getPageHref = (nextPage) =>
+    `/search?${new URLSearchParams({
+      q: query,
+      page: String(nextPage),
+    })}`;
+
+  if (page > totalPages) {
+    redirect(getPageHref(totalPages));
+  }
 
   return (
     <>
@@ -32,6 +48,13 @@ async function SearchResults({ searchParams }) {
           No products found for “{query}”.
         </p>
       )}
+
+      <ProductPagination
+        currentPage={page}
+        totalPages={totalPages}
+        previousHref={page > 1 ? getPageHref(page - 1) : undefined}
+        nextHref={page < totalPages ? getPageHref(page + 1) : undefined}
+      />
     </>
   );
 }

@@ -1,12 +1,12 @@
 import { Suspense } from "react";
-import { ChevronDown, Search } from "lucide-react";
+import { Search } from "lucide-react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import AccountLink from "@/features/auth/components/account-link";
 import CartDrawerTrigger from "@/features/cart/components/cart-drawer-trigger";
 import { categoryServices } from "@/features/categories/api/category-service";
-import CategoryMenuLink from "@/components/storefront/category-menu-link";
+import CategoryDropdown from "@/components/storefront/category-dropdown";
 
 async function CategoryNavigation() {
   let categories;
@@ -42,42 +42,11 @@ async function CategoryNavigation() {
         const children = childrenByParentId.get(category.id) ?? [];
 
         return (
-          <details
+          <CategoryDropdown
             key={category.id}
-            name="storefront-categories"
-            className="group relative"
-          >
-            <summary className="flex cursor-pointer list-none items-center gap-1 rounded-md px-3 py-2 font-medium text-zinc-700 transition-colors hover:bg-zinc-100 hover:text-black focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-zinc-500 [&::-webkit-details-marker]:hidden">
-              {category.name}
-              <ChevronDown
-                size={16}
-                aria-hidden="true"
-                className="transition-transform group-open:rotate-180"
-              />
-            </summary>
-
-            <div className="absolute left-0 top-full z-30 mt-1 min-w-48 rounded-md border border-zinc-200 bg-white p-1 shadow-lg">
-              <CategoryMenuLink
-                href={`/collections/${category.slug}`}
-                className="block rounded px-3 py-2 font-medium text-zinc-900 hover:bg-zinc-100"
-              >
-                All {category.name}
-              </CategoryMenuLink>
-              {children.length > 0 && (
-                <div className="my-1 border-t border-zinc-100 pt-1">
-                  {children.map((child) => (
-                    <CategoryMenuLink
-                      key={child.id}
-                      href={`/collections/${child.slug}`}
-                      className="block rounded px-3 py-2 text-zinc-700 hover:bg-zinc-100 hover:text-black"
-                    >
-                      {child.name}
-                    </CategoryMenuLink>
-                  ))}
-                </div>
-              )}
-            </div>
-          </details>
+            category={category}
+            subcategories={children}
+          />
         );
       })}
     </nav>

@@ -1,12 +1,17 @@
 import { Suspense } from "react";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { categoryServices } from "@/features/categories/api/category-service";
 import CategoryCover from "@/features/categories/components/category-cover";
 import { productServices } from "@/features/products/api/product-service";
 import ProductCard from "@/features/products/components/product-card";
+import ProductPagination, {
+  getPageNumber,
+} from "@/features/products/components/product-pagination";
 
-async function CollectionContent({ params }) {
+async function CollectionContent({ params, searchParams }) {
   const { slug } = await params;
+  const { page: pageParam } = await searchParams;
+  const page = getPageNumber(pageParam);
   let category;
 
   try {
@@ -19,10 +24,18 @@ async function CollectionContent({ params }) {
     throw error;
   }
 
-  const { products } = await productServices.getProducts({
+  const { products, pagination } = await productServices.getProducts({
     categoryId: category.id,
+    page,
     limit: 20,
   });
+  const totalPages = Math.max(1, pagination?.totalPages ?? 1);
+  const getPageHref = (nextPage) =>
+    `/collections/${encodeURIComponent(slug)}?page=${nextPage}`;
+
+  if (page > totalPages) {
+    redirect(getPageHref(totalPages));
+  }
 
   return (
     <div className="flex flex-col gap-8">
@@ -39,11 +52,17 @@ async function CollectionContent({ params }) {
           No products are available in this category yet.
         </p>
       )}
+      <ProductPagination
+        currentPage={page}
+        totalPages={totalPages}
+        previousHref={page > 1 ? getPageHref(page - 1) : undefined}
+        nextHref={page < totalPages ? getPageHref(page + 1) : undefined}
+      />
     </div>
   );
 }
 
-export default function CollectionPage({ params }) {
+export default function CollectionPage({ params, searchParams }) {
   return (
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Suspense
@@ -51,7 +70,7 @@ export default function CollectionPage({ params }) {
           <p className="py-16 text-center text-zinc-500">Loading category…</p>
         }
       >
-        <CollectionContent params={params} />
+        <CollectionContent params={params} searchParams={searchParams} />
       </Suspense>
     </main>
   );
