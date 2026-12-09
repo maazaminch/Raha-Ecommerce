@@ -6,6 +6,7 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2, X } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import ConfirmationDialog from "@/components/ui/confirmation-dialog";
+import { useAuth } from "@/features/auth/hooks/use-auth";
 import {
   OPEN_CART_DRAWER_EVENT,
   useCart,
@@ -285,6 +286,12 @@ function CartDrawer({ dialogRef, enabled, onClose }) {
 export default function CartDrawerTrigger() {
   const dialogRef = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
+  const { isLoading: isAuthLoading } = useAuth();
+  const cartQuery = useCart({ enabled: !isAuthLoading });
+  const cartItemCount = (cartQuery.data ?? []).reduce(
+    (total, item) => total + item.quantity,
+    0
+  );
 
   useEffect(() => {
     function openCartDrawer() {
@@ -305,13 +312,30 @@ export default function CartDrawerTrigger() {
         variant="ghost"
         size="sm"
         className="gap-2 px-2 text-zinc-800"
+        aria-label={
+          cartItemCount > 0
+            ? `Shopping cart, ${cartItemCount} ${
+                cartItemCount === 1 ? "item" : "items"
+              }`
+            : "Shopping cart"
+        }
         aria-haspopup="dialog"
         onClick={() => {
           dialogRef.current?.showModal();
           setIsOpen(true);
         }}
       >
-        <ShoppingBag size={20} aria-hidden="true" />
+        <span className="relative inline-flex">
+          <ShoppingBag size={20} aria-hidden="true" />
+          {cartItemCount > 0 && (
+            <span
+              aria-hidden="true"
+              className="absolute -right-2 -top-2 inline-flex min-h-4 min-w-4 items-center justify-center rounded-full bg-zinc-900 px-1 text-[10px] font-semibold leading-none text-white"
+            >
+              {cartItemCount > 99 ? "99+" : cartItemCount}
+            </span>
+          )}
+        </span>
         <span className="hidden sm:inline">Cart</span>
       </Button>
       <CartDrawer
