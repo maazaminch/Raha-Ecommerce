@@ -96,7 +96,7 @@ export default function StorefrontHeader() {
           RAHA
         </Link>
 
-        <form action="/" className="hidden max-w-md flex-1 sm:flex">
+        <form action="/search" className="group hidden max-w-md flex-1 sm:flex">
           <label htmlFor="storefront-search" className="sr-only">
             Search products
           </label>
@@ -112,7 +112,7 @@ export default function StorefrontHeader() {
             aria-label="Search"
             variant="outline"
             size="icon"
-            className="h-9 w-10 rounded-l-none"
+            className="h-9 w-10 rounded-l-none group-focus-within:border-ring group-focus-within:ring-3 group-focus-within:ring-ring/50"
           >
             <Search size={18} aria-hidden="true" />
           </Button>
@@ -124,7 +124,7 @@ export default function StorefrontHeader() {
         </div>
       </div>
 
-      <form action="/" className="flex gap-2 px-4 pb-3 sm:hidden">
+      <form action="/search" className="group flex gap-2 px-4 pb-3 sm:hidden">
         <label htmlFor="mobile-storefront-search" className="sr-only">
           Search products
         </label>
@@ -140,7 +140,7 @@ export default function StorefrontHeader() {
           aria-label="Search"
           variant="outline"
           size="icon"
-          className="h-9 w-10"
+          className="h-9 w-10 group-focus-within:border-ring group-focus-within:ring-3 group-focus-within:ring-ring/50"
         >
           <Search size={18} aria-hidden="true" />
         </Button>

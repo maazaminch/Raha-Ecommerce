@@ -72,7 +72,7 @@ function ProductGallery({ product }) {
 
   return (
     <div
-      className={`grid gap-3 ${
+      className={`grid self-start gap-3 ${
         media.length > 1 ? "md:grid-cols-[5rem_minmax(0,1fr)]" : ""
       }`}
     >
@@ -109,7 +109,7 @@ function ProductGallery({ product }) {
         </div>
       )}
 
-      <div className="relative order-1 aspect-[2/2/2] overflow-hidden rounded-lg bg-zinc-100 md:order-2">
+      <div className="relative order-1 aspect-[5/4] w-full overflow-hidden rounded-lg bg-zinc-100 md:order-2">
         {selectedMedia ? (
           selectedMedia.isVideo ? (
             <video
