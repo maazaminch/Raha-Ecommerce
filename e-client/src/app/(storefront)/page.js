@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { categoryServices } from "@/features/categories/api/category-service";
 import CategoryProductSection from "@/features/home/components/category-product-section";
 import { productServices } from "@/features/products/api/product-service";
+import ProductGridSkeleton from "@/features/products/components/product-grid-skeleton";
 
 async function HomeContent({ searchParams }) {
   const { q } = await searchParams;
@@ -54,7 +55,7 @@ export default function Home({ searchParams }) {
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-12 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Suspense
         fallback={
-          <p className="py-16 text-center text-zinc-500">Loading products…</p>
+          <ProductGridSkeleton sections={3} count={5} cover />
         }
       >
         <HomeContent searchParams={searchParams} />

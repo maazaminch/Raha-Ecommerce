@@ -7,6 +7,7 @@ import ProductCard from "@/features/products/components/product-card";
 import ProductPagination, {
   getPageNumber,
 } from "@/features/products/components/product-pagination";
+import ProductGridSkeleton from "@/features/products/components/product-grid-skeleton";
 
 async function CollectionContent({ params, searchParams }) {
   const { slug } = await params;
@@ -67,7 +68,7 @@ export default function CollectionPage({ params, searchParams }) {
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 sm:py-10 lg:px-8">
       <Suspense
         fallback={
-          <p className="py-16 text-center text-zinc-500">Loading category…</p>
+          <ProductGridSkeleton count={20} cover />
         }
       >
         <CollectionContent params={params} searchParams={searchParams} />

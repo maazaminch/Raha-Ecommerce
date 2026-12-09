@@ -5,6 +5,7 @@ import ProductPagination, {
   getPageNumber,
 } from "@/features/products/components/product-pagination";
 import { productServices } from "@/features/products/api/product-service";
+import ProductGridSkeleton from "@/features/products/components/product-grid-skeleton";
 
 async function SearchResults({ searchParams }) {
   const { q, page: pageParam } = await searchParams;
@@ -64,9 +65,7 @@ export default function SearchPage({ searchParams }) {
     <main className="mx-auto flex w-full max-w-7xl flex-1 flex-col gap-8 px-4 py-8 sm:px-6 lg:px-8">
       <Suspense
         fallback={
-          <p className="py-12 text-center text-zinc-500">
-            Searching products…
-          </p>
+          <ProductGridSkeleton count={20} heading />
         }
       >
         <SearchResults searchParams={searchParams} />
