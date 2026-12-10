@@ -24,12 +24,7 @@ export const productServices = {
   getProductById: async (productId) => {
     const response = await api.get(
       `/products/get-product/${encodeURIComponent(productId)}`,
-      {
-        next: {
-          revalidate: 300,
-          tags: ["products"],
-        },
-      }
+      { cache: "no-store" }
     );
 
     return response.data;

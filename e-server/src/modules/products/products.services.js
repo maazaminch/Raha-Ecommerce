@@ -9,6 +9,51 @@ import ApiError from "../../utils/apiError.js";
 import CategoryService from "../categories/categories.services.js";
 
 const normalizeSku = (sku) => sku.trim().toUpperCase();
+const normalizeCategorySearch = (value) =>
+    value
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, " ")
+        .replace(/\bclothes\b/g, "clothing")
+        .trim();
+
+const getMatchingCategoryIds = (query, categories) => {
+    const terms = normalizeCategorySearch(query).split(/\s+/).filter(Boolean);
+    if (!terms.length || terms.some((term) => term.length < 2)) return [];
+
+    const categoriesById = new Map(
+        categories.map((category) => [category.id, category])
+    );
+    const matchingCategoryIds = new Set();
+
+    for (const category of categories) {
+        const parent = categoriesById.get(category.parentId);
+        const categoryPath = normalizeCategorySearch(
+            [parent?.name, category.name, parent?.slug, category.slug]
+                .filter(Boolean)
+                .join(" ")
+        ).split(/\s+/);
+
+        if (
+            !terms.every((term) =>
+                categoryPath.some((categoryTerm) => categoryTerm.startsWith(term))
+            )
+        ) {
+            continue;
+        }
+
+        matchingCategoryIds.add(category.id);
+        if (!category.parentId) {
+            for (const child of categories) {
+                if (child.parentId === category.id) {
+                    matchingCategoryIds.add(child.id);
+                }
+            }
+        }
+    }
+
+    return [...matchingCategoryIds];
+};
+
 const productVariantsInclude = (where) => ({
     model: ProductVariant,
     as: "variants",
@@ -41,7 +86,9 @@ class ProductService {
         includeHidden = false
     ) => {
         const categories = includeHidden
-            ? await Category.findAll({ attributes: ["id", "parentId"] })
+            ? await Category.findAll({
+                  attributes: ["id", "parentId", "name", "slug"],
+              })
             : await CategoryService.getCategories();
         let visibleCategoryIds = categories.map((category) => category.id);
 
@@ -78,26 +125,41 @@ class ProductService {
                 : {}),
         };
         if (q) {
-            const matchingVariants = await ProductVariant.findAll({
-                attributes: ["productId"],
-                where: {
-                    sku: { [Op.iLike]: `%${q}%` },
-                    ...(includeHidden ? {} : { isActive: true }),
-                    ...(variantFilters
-                        ? { variantAttributes: { [Op.contains]: variantFilters } }
-                        : {}),
-                },
-                group: ["productId"],
-                raw: true,
-            });
-            where[Op.or] = [
-                { name: { [Op.iLike]: `%${q}%` } },
-                {
-                    id: {
-                        [Op.in]: matchingVariants.map((variant) => variant.productId),
+            const matchingCategoryIds = getMatchingCategoryIds(q, categories);
+            if (matchingCategoryIds.length) {
+                where.categoryId = {
+                    [Op.in]: matchingCategoryIds.filter((id) =>
+                        visibleCategoryIds.includes(id)
+                    ),
+                };
+            } else {
+                const matchingVariants = await ProductVariant.findAll({
+                    attributes: ["productId"],
+                    where: {
+                        sku: { [Op.iLike]: `%${q}%` },
+                        ...(includeHidden ? {} : { isActive: true }),
+                        ...(variantFilters
+                            ? {
+                                  variantAttributes: {
+                                      [Op.contains]: variantFilters,
+                                  },
+                              }
+                            : {}),
                     },
-                },
-            ];
+                    group: ["productId"],
+                    raw: true,
+                });
+                where[Op.or] = [
+                    { name: { [Op.iLike]: `%${q}%` } },
+                    {
+                        id: {
+                            [Op.in]: matchingVariants.map(
+                                (variant) => variant.productId
+                            ),
+                        },
+                    },
+                ];
+            }
         }
 
         const { count, rows } = await Product.findAndCountAll({
