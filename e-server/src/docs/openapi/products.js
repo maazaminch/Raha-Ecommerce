@@ -1,5 +1,60 @@
 /**
  * @openapi
+ * /api/products/admin/generate-description:
+ *   post:
+ *     tags:
+ *       - Products
+ *     summary: Generate a product description
+ *     description: Generates a suggested description for an administrator to review. It does not save the product.
+ *     security:
+ *       - bearerAuth: []
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required:
+ *               - name
+ *             properties:
+ *               name:
+ *                 type: string
+ *                 minLength: 1
+ *                 maxLength: 150
+ *               category:
+ *                 type: string
+ *                 maxLength: 100
+ *               variants:
+ *                 type: array
+ *                 maxItems: 20
+ *                 items:
+ *                   type: string
+ *                   maxLength: 50
+ *               draft:
+ *                 type: string
+ *                 maxLength: 2000
+ *     responses:
+ *       "200":
+ *         description: Product description generated
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ApiSuccess"
+ *       "400":
+ *         $ref: "#/components/responses/BadRequest"
+ *       "401":
+ *         $ref: "#/components/responses/Unauthorized"
+ *       "403":
+ *         $ref: "#/components/responses/Forbidden"
+ *       "429":
+ *         $ref: "#/components/responses/TooManyRequests"
+ *       "503":
+ *         description: Description generation is temporarily unavailable
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: "#/components/schemas/ApiError"
+ *
  * /api/products/admin/upload-media:
  *   post:
  *     tags:

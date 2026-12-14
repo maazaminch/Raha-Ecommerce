@@ -1,18 +1,41 @@
 import { Router } from "express";
+import { ipKeyGenerator, rateLimit } from "express-rate-limit";
 import { verifyAccessToken } from "../../middlewares/auth.middleware.js";
 import requireAdmin from "../../middlewares/admin.middleware.js";
 import validate from "../../middlewares/validate.middleware.js";
+import ApiError from "../../utils/apiError.js";
 import ProductController from "./products.controller.js";
 import uploadProductMedia from "../../middlewares/upload.middleware.js";
 import {
     adminProductListQuerySchema,
     createProductSchema,
+    productDescriptionSchema,
     productIdParamsSchema,
     productListQuerySchema,
     updateProductSchema,
 } from "./products.validation.js";
 
 const router = Router();
+
+const productDescriptionRateLimit = rateLimit({
+    windowMs: 60 * 60 * 1000,
+    limit: 10,
+    keyGenerator: (req) =>
+        req.user?.id
+            ? `admin:${req.user.id}`
+            : `ip:${ipKeyGenerator(req.ip || req.socket.remoteAddress || "127.0.0.1")}`,
+    handler: (req, res, next) =>
+        next(new ApiError(429, "Description generation limit reached. Try again later.")),
+});
+
+router.post(
+    "/admin/generate-description",
+    verifyAccessToken,
+    requireAdmin,
+    validate({ body: productDescriptionSchema }),
+    productDescriptionRateLimit,
+    ProductController.generateDescription
+);
 
 router.post(
     "/admin/upload-media",

@@ -156,6 +156,15 @@ export const updateProductSchema = z
         message: "At least one product field must be provided",
     });
 
+export const productDescriptionSchema = z
+    .object({
+        name: nameSchema,
+        category: z.string().trim().max(100).optional(),
+        variants: z.array(z.string().trim().max(50)).max(20).default([]),
+        draft: z.string().trim().max(2000).default(""),
+    })
+    .strict();
+
 export const productIdParamsSchema = z
     .object({
         productId: z.string().uuid("Product ID must be a UUID"),

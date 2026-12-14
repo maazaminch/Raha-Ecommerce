@@ -56,5 +56,10 @@ export function useAdminProductMutations() {
     onSuccess: invalidateProducts,
   });
 
-  return { saveProduct, toggleProduct };
+  const generateDescription = useMutation({
+    mutationFn: productServices.generateDescription,
+    meta: { skipGlobalErrorToast: true },
+  });
+
+  return { saveProduct, toggleProduct, generateDescription };
 }

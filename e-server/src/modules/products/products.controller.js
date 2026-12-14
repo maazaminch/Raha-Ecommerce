@@ -1,8 +1,19 @@
 import ApiResponse from "../../utils/apiResponse.js";
 import wrapAsync from "../../utils/wrapAsync.js";
+import { generateProductDescription } from "../../ai/services/productDescription.services.js";
 import ProductService from "./products.services.js";
 
 class ProductController {
+
+    // this comes from ai services
+    static generateDescription = wrapAsync(async (req, res) => {
+        const result = await generateProductDescription(req.body);
+
+        return res
+            .status(200)
+            .json(new ApiResponse(200, result, "Product description generated"));
+    });
+
     static getProducts = wrapAsync(async (req, res) => {
         const { products, pagination } = await ProductService.getProducts(req.query);
 

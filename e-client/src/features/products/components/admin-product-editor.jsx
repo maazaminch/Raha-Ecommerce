@@ -35,7 +35,7 @@ export default function AdminProductEditor({ productId }) {
   const [submitError, setSubmitError] = useState("");
   const categoriesQuery = useAdminCategories({});
   const productQuery = useAdminProduct(productId);
-  const { saveProduct } = useAdminProductMutations();
+  const { saveProduct, generateDescription } = useAdminProductMutations();
 
   if (
     categoriesQuery.isPending ||
@@ -119,6 +119,8 @@ export default function AdminProductEditor({ productId }) {
         isPending={saveProduct.isPending}
         onCancel={() => router.push("/admin/products")}
         onSubmit={handleSubmit}
+        isGeneratingDescription={generateDescription.isPending}
+        onGenerateDescription={(input) => generateDescription.mutateAsync(input)}
       />
     </div>
   );

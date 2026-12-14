@@ -1,5 +1,7 @@
 import { Mail, MapPin } from "lucide-react";
 
+const COPYRIGHT_YEAR = 2026;
+
 const informationLinks = [
   "About us",
   "Careers",
@@ -79,7 +81,7 @@ export default function StorefrontFooter() {
       </div>
 
       <div className="border-t border-zinc-100 px-4 py-5 text-center text-xs text-zinc-600">
-        © {new Date().getFullYear()} Raha. All rights reserved.
+        © {COPYRIGHT_YEAR} Raha. All rights reserved.
       </div>
     </footer>
   );

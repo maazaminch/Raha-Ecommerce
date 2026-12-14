@@ -58,6 +58,15 @@ export const productServices = {
     return response.data.data;
   },
 
+  generateDescription: async (data) => {
+  const response = await axiosClient.post(
+    "/products/admin/generate-description",
+    data
+  );
+
+  return response.data.data;
+},
+
   updateAdminProduct: async ({ productId, data }) => {
     const response = await axiosClient.patch(
       `/products/update-product/${encodeURIComponent(productId)}`,

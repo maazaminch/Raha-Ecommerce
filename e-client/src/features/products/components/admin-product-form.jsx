@@ -3,9 +3,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useState } from "react";
-import { useFieldArray, useForm } from "react-hook-form";
+import { useFieldArray, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { ArrowLeft, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, Plus, Sparkles, Trash2 } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ProductVariantFields from "@/features/products/components/product-variant-fields";
@@ -142,12 +142,15 @@ export default function AdminProductForm({
   categories,
   activeCategories,
   isPending,
+  isGeneratingDescription,
   onCancel,
+  onGenerateDescription,
   onSubmit,
 }) {
   const [mediaPaths, setMediaPaths] = useState(product?.upload ?? []);
   const [pendingFiles, setPendingFiles] = useState([]);
   const [mediaError, setMediaError] = useState("");
+  const [descriptionError, setDescriptionError] = useState("");
   const categoriesById = new Map(
     categories.map((category) => [category.id, category])
   );
@@ -161,12 +164,15 @@ export default function AdminProductForm({
     control,
     register,
     handleSubmit,
+    getValues,
+    setValue,
     reset,
     formState: { errors },
   } = useForm({
     resolver: zodResolver(adminProductFormSchema),
     defaultValues: getDefaultValues(product),
   });
+  const productName = useWatch({ control, name: "name" });
   const {
     fields: variants,
     append,
@@ -232,6 +238,35 @@ export default function AdminProductForm({
       setMediaPaths([]);
       setPendingFiles([]);
       setMediaError("");
+    }
+  }
+
+  async function handleGenerateDescription() {
+    setDescriptionError("");
+
+    const values = getValues();
+    const selectedCategory = categoriesById.get(values.categoryId);
+
+    try {
+      const result = await onGenerateDescription({
+        name: values.name,
+        category: selectedCategory
+          ? getCategoryLabel(selectedCategory, categoriesById)
+          : "",
+        variants: values.variants.flatMap(({ attributes = [] }) =>
+          attributes
+            .filter(({ key, value }) => key.trim() && value.trim())
+            .map(({ key, value }) => `${key}: ${value}`)
+        ),
+        draft: values.description ?? "",
+      });
+
+      setValue("description", result.description, {
+        shouldDirty: true,
+        shouldValidate: true,
+      });
+    } catch (error) {
+      setDescriptionError(getApiErrorMessage(error));
     }
   }
 
@@ -338,9 +373,29 @@ export default function AdminProductForm({
         )}
 
         <div className="space-y-2">
-          <label htmlFor="product-description" className="text-sm font-medium">
-            Description
-          </label>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <label
+              htmlFor="product-description"
+              className="text-sm font-medium"
+            >
+              Description
+            </label>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              disabled={isGeneratingDescription || !productName?.trim()}
+              onClick={handleGenerateDescription}
+            >
+              <Sparkles aria-hidden="true" />
+              {isGeneratingDescription ? "Generating…" : "Generate description"}
+            </Button>
+          </div>
+          {descriptionError && (
+            <p role="alert" className="text-sm text-destructive">
+              {descriptionError}
+            </p>
+          )}
           <textarea
             id="product-description"
             rows={5}

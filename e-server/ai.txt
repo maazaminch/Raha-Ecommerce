@@ -1,0 +1,32 @@
+LLM: the brain. It takes text in and gives text out, using only what it learned in training. It knows nothing about your store.
+RAG: an LLM plus your data. Before asking the model, your code looks up relevant info (policies, products) and puts it in the prompt.
+Agent: an LLM plus tools and a loop. It decides what to do, calls your functions, looks at the results, and repeats until the task is done.
+
+All AI projects
+
+Phase 2: LLM basics
+
+Product description generator (we're doing this now)
+Structured output: AI returns title, tags, and SEO title as validated JSON
+Review summarizer: summarize all reviews of a product (teaches context and cost)
+
+Phase 3: LLM engineering
+4. Shopping assistant chat: streaming and conversation memory
+5. Assistant with function calling: search_products, get_order_status
+6. Guardrails and cost control: caching, rate limits, a prompt injection defense demo
+
+Phase 4: RAG
+7. Semantic product search: "something warm for winter" finds jackets (embeddings and pgvector)
+8. Policy and FAQ chatbot: answers from your return and shipping rules
+9. Advanced RAG: hybrid search and re-ranking
+
+Phase 5: Agents
+10. Order and cart agent: chains several steps, like find a gift, check stock, add to cart
+11. Custom MCP server for your store's data
+
+Phase 6: Multimodal
+12. Product image analysis: generate a description from a photo (this upgrades Project 1)
+
+Phase 7 and 8: Quality and production
+13. Evaluation: test the chatbot and RAG for accuracy
+14. Production setup: logging, monitoring, model routing, deployment with Docker
