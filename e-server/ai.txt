@@ -15,6 +15,7 @@ Phase 3: LLM engineering
 5. Assistant with function calling: search_products, get_order_status
 6. Guardrails and cost control: caching, rate limits, a prompt injection defense demo
 
+
 Phase 4: RAG
 7. Semantic product search: "something warm for winter" finds jackets (embeddings and pgvector)
 8. Policy and FAQ chatbot: answers from your return and shipping rules

@@ -6,15 +6,19 @@ const ai = new GoogleGenAI({
   httpOptions: { timeout: aiConfig.timeoutMs },
 });
 
-export const generateText = async ({
+export const generateStructuredOutput = async ({
   system,
   user,
   model = aiConfig.model,
   temperature = 0.7,
   maxTokens,
+  responseJsonSchema,
 }) => {
   if (!system || !user) {
     throw new Error("Both system and user prompts are required");
+  }
+  if (!responseJsonSchema) {
+    throw new Error("A JSON response schema is required");
   }
 
   const response = await ai.models.generateContent({
@@ -24,6 +28,8 @@ export const generateText = async ({
       systemInstruction: system,
       temperature,
       maxOutputTokens: maxTokens,
+      responseMimeType: "application/json",
+      responseJsonSchema,
     },
   });
 
