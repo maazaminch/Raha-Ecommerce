@@ -1,18 +1,8 @@
 import crypto from "node:crypto";
 import { Op } from "sequelize";
 import { GuestSession } from "../../models/index.js";
-
-export const guestSessionCookieName = "guestCartSession";
-export const guestSessionTtlMs = 3 * 24 * 60 * 60 * 1000;
-export const guestSessionCookieOptions = {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax",
-    path: "/api",
-};
-
-const hashToken = (token) =>
-    crypto.createHash("sha256").update(token).digest("hex");
+import { hashToken } from "../../utils/utils.js";
+import { guestSessionConfig } from "../../config/guestSession.config.js";
 
 class GuestSessionService {
     static findActiveSession = async (rawToken, transaction) => {
@@ -37,7 +27,7 @@ class GuestSessionService {
         }
 
         await session.update({
-            expiresAt: new Date(Date.now() + guestSessionTtlMs),
+            expiresAt: new Date(Date.now() + guestSessionConfig.ttlMs),
         });
 
         return { session, rawToken };
@@ -47,7 +37,7 @@ class GuestSessionService {
         const rawToken = crypto.randomBytes(32).toString("hex");
         const session = await GuestSession.create({
             tokenHash: hashToken(rawToken),
-            expiresAt: new Date(Date.now() + guestSessionTtlMs),
+            expiresAt: new Date(Date.now() + guestSessionConfig.ttlMs),
         });
 
         return { session, rawToken };

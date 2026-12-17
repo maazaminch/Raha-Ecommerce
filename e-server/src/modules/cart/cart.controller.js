@@ -1,27 +1,24 @@
 import ApiResponse from "../../utils/apiResponse.js";
 import wrapAsync from "../../utils/wrapAsync.js";
 import CartService from "./cart.services.js";
-import GuestSessionService, {
-    guestSessionCookieName,
-    guestSessionCookieOptions,
-    guestSessionTtlMs,
-} from "./guest-session.services.js";
+import GuestSessionService from "./guest-session.services.js";
+import { guestSessionConfig } from "../../config/guestSession.config.js";
 
 const resolveCartOwner = async (req, res) => {
     if (req.user) {
         return { userId: req.user.id, guestSessionId: null };
     }
 
-    const rawToken = req.cookies?.[guestSessionCookieName];
+    const rawToken = req.cookies?.[guestSessionConfig.cookieName];
     let activeSession =
         await GuestSessionService.refreshActiveSession(rawToken);
     if (!activeSession) {
         activeSession = await GuestSessionService.createSession();
     }
 
-    res.cookie(guestSessionCookieName, activeSession.rawToken, {
-        ...guestSessionCookieOptions,
-        maxAge: guestSessionTtlMs,
+    res.cookie(guestSessionConfig.cookieName, activeSession.rawToken, {
+        ...guestSessionConfig.cookieOptions,
+        maxAge: guestSessionConfig.ttlMs,
     });
 
     return {

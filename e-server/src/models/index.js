@@ -12,6 +12,8 @@ import { ReturnRequest } from './return-request.model.js'
 import { ReturnItem } from './return-item.model.js'
 import { RefreshToken } from './refresh-token.model.js'
 import { GuestSession } from './guest-session.model.js'
+import { Conversation } from './conversation.model.js'
+import { Message } from './message.model.js'
 
 User.hasMany(CartItem, {
   foreignKey: 'userId',
@@ -140,6 +142,33 @@ User.hasMany(RefreshToken, {
 })
 RefreshToken.belongsTo(User, { foreignKey: 'userId', as: 'user' })
 
+User.hasMany(Conversation, {
+  foreignKey: 'userId',
+  as: 'aiConversations',
+  onDelete: 'CASCADE',
+})
+Conversation.belongsTo(User, { foreignKey: 'userId', as: 'user' })
+
+GuestSession.hasMany(Conversation, {
+  foreignKey: 'guestSessionId',
+  as: 'aiConversations',
+  onDelete: 'CASCADE',
+})
+Conversation.belongsTo(GuestSession, {
+  foreignKey: 'guestSessionId',
+  as: 'guestSession',
+})
+
+Conversation.hasMany(Message, {
+  foreignKey: 'conversationId',
+  as: 'messages',
+  onDelete: 'CASCADE',
+})
+Message.belongsTo(Conversation, {
+  foreignKey: 'conversationId',
+  as: 'conversation',
+})
+
 export {
   sequelize,
   User,
@@ -155,4 +184,6 @@ export {
   ReturnItem,
   RefreshToken,
   GuestSession,
+  Conversation,
+  Message,
 }

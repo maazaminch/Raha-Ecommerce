@@ -1,8 +1,8 @@
-import crypto from "node:crypto";
 import bcrypt from "bcryptjs";
 import { UniqueConstraintError } from "sequelize";
 import { RefreshToken, User } from "../../models/index.js";
 import ApiError from "../../utils/apiError.js";
+import { hashToken } from "../../utils/utils.js";
 import CartService from "../cart/cart.services.js";
 import TokenService from "./token.services.js";
 
@@ -106,10 +106,7 @@ class AuthService {
             throw new ApiError(400, "Refresh token is required");
         }
 
-        const tokenHash = crypto
-            .createHash("sha256")
-            .update(rawToken)
-            .digest("hex");
+        const tokenHash = hashToken(rawToken);
         const existingToken = await RefreshToken.findOne({
             where: { tokenHash },
         });

@@ -42,3 +42,21 @@ export const generateStructuredOutput = async ({
     usage: response.usageMetadata,
   };
 };
+
+export const streamChatResponse =  async ({
+  system,
+  contents,
+  model = aiConfig.model,
+}) => {
+  if (!system || !Array.isArray(contents) || contents.length === 0) {
+    throw new Error("System prompt and conversation history are required");
+  }
+
+  return ai.models.generateContentStream({
+    model,
+    contents,
+    config: {
+      systemInstruction: system,
+    },
+  });
+}

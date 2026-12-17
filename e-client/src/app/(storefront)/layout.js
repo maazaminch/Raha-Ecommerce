@@ -1,5 +1,6 @@
 import StorefrontHeader from "@/components/storefront/storefront-header";
 import StorefrontFooter from "@/components/storefront/storefront-footer";
+import AiChatWidget from "@/features/ai/components/ai-chat-widget";
 
 export const metadata = {
   title: "Raha | راحة",
@@ -12,6 +13,7 @@ export default function StorefrontLayout({ children }) {
       <StorefrontHeader />
       {children}
       <StorefrontFooter />
+      <AiChatWidget />
     </>
   );
 }

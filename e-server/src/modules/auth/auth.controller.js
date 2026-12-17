@@ -2,10 +2,7 @@ import ApiResponse from "../../utils/apiResponse.js";
 import wrapAsync from "../../utils/wrapAsync.js";
 import AuthService from "./auth.services.js";
 import TokenService from "./token.services.js";
-import {
-    guestSessionCookieName,
-    guestSessionCookieOptions,
-} from "../cart/guest-session.services.js";
+import { guestSessionConfig } from "../../config/guestSession.config.js";
 
 const refreshCookieName = "refreshToken";
 const refreshCookieOptions = {
@@ -25,12 +22,15 @@ class AuthController {
             guestCartMerged,
         } = await AuthService.registerUser(
             req.body,
-            req.cookies?.[guestSessionCookieName]
+            req.cookies?.[guestSessionConfig.cookieName]
         );
 
         res.cookie(refreshCookieName, refreshRawToken, refreshTokenCookies);
         if (guestCartMerged) {
-            res.clearCookie(guestSessionCookieName, guestSessionCookieOptions);
+            res.clearCookie(
+                guestSessionConfig.cookieName,
+                guestSessionConfig.cookieOptions
+            );
         }
 
         return res
@@ -49,12 +49,15 @@ class AuthController {
         } = await AuthService.loginUser(
             email,
             password,
-            req.cookies?.[guestSessionCookieName]
+            req.cookies?.[guestSessionConfig.cookieName]
         );
 
         res.cookie(refreshCookieName, refreshRawToken, refreshTokenCookies);
         if (guestCartMerged) {
-            res.clearCookie(guestSessionCookieName, guestSessionCookieOptions);
+            res.clearCookie(
+                guestSessionConfig.cookieName,
+                guestSessionConfig.cookieOptions
+            );
         }
 
         return res

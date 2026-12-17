@@ -1,10 +1,7 @@
 import ApiResponse from "../../utils/apiResponse.js";
 import wrapAsync from "../../utils/wrapAsync.js";
-import GuestSessionService, {
-    guestSessionCookieName,
-    guestSessionCookieOptions,
-    guestSessionTtlMs,
-} from "../cart/guest-session.services.js";
+import GuestSessionService from "../cart/guest-session.services.js";
+import { guestSessionConfig } from "../../config/guestSession.config.js";
 import OrderService from "./orders.services.js";
 
 class OrderController {
@@ -13,14 +10,14 @@ class OrderController {
             return { userId: req.user.id, guestSessionId: null };
         }
 
-        const rawToken = req.cookies?.[guestSessionCookieName];
+        const rawToken = req.cookies?.[guestSessionConfig.cookieName];
         const activeSession =
             (await GuestSessionService.refreshActiveSession(rawToken)) ??
             (await GuestSessionService.createSession());
 
-        res.cookie(guestSessionCookieName, activeSession.rawToken, {
-            ...guestSessionCookieOptions,
-            maxAge: guestSessionTtlMs,
+        res.cookie(guestSessionConfig.cookieName, activeSession.rawToken, {
+            ...guestSessionConfig.cookieOptions,
+            maxAge: guestSessionConfig.ttlMs,
         });
 
         return {

@@ -3,9 +3,7 @@ import crypto from 'node:crypto'
 import ms from 'ms'
 import { RefreshToken, User } from '../../models/index.js'
 import ApiError from '../../utils/apiError.js'
-
-const hashToken = (token) =>
-  crypto.createHash('sha256').update(token).digest('hex') // 64 chars, matches STRING(64)
+import { hashToken } from '../../utils/utils.js'
 
 class TokenService {
   static generateAccessToken = (user) => {
