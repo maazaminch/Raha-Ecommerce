@@ -83,6 +83,7 @@ class AiController {
         parts: [{ text: message.content }],
     }));
 
+    // here SSE happens
     // tells the browser this response is an SSE stream, not one JSON object. Set it before sending any response data.
     res.setHeader("Content-Type", "text/event-stream");
     res.setHeader("Cache-Control", "no-cache");
@@ -104,6 +105,7 @@ class AiController {
             if (!text) continue;
 
             assistantText += text;
+            // As Gemini yields each chunk,sends it with res.write(...).
             res.write(`data: ${JSON.stringify({ text })}\n\n`);
         }
 
